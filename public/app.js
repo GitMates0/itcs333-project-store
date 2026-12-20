@@ -50,3 +50,4 @@ function escapeHtml(s) {
 }
 
 document.addEventListener('DOMContentLoaded', loadProducts);
+
