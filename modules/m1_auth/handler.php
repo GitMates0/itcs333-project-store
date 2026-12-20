@@ -40,9 +40,7 @@ if ($rest === 'register') {
     $username = trim($username);
 
     if (strlen($username) > 50) {
-        send_error(422, 'VALIDATION', [
-            'fields' => ['username' => 'max_length']
-        ]);
+        send_error(422, 'VALIDATION', ['fields' => ['username' => 'max_length']]);
     }
 
     // Validate password
@@ -64,14 +62,11 @@ if ($rest === 'register') {
     $pdo = db();
 
     // Check whether username already exists
-    $stmt = $pdo->prepare(
-        'SELECT id FROM users WHERE username = :username'
-    );
+    $stmt = $pdo->prepare('SELECT id FROM users WHERE username = :username');
+    $stmt->execute(['username' => $username]);
 
-    $stmt->execute([
-        'username' => $username
-    ]);
 
+    
     if ($stmt->fetch(PDO::FETCH_ASSOC)) {
         send_error(409, 'USERNAME_TAKEN');
     }
@@ -120,35 +115,21 @@ if ($rest === 'login') {
     $username = $data['username'] ?? '';
     $password = $data['password'] ?? '';
 
-    if (
-        !is_string($username) ||
-        !is_string($password) ||
-        $username === '' ||
-        $password === ''
-    ) {
+    if (!is_string($username) || !is_string($password) || $username === '' || $password === '') {
         send_error(401, 'INVALID_CREDENTIALS');
     }
 
     $pdo = db();
 
-    // Find user by username
-    $stmt = $pdo->prepare(
-        'SELECT id, username, password_hash, is_admin
-         FROM users
-         WHERE username = :username'
-    );
+    // Find user by username ياخذ فقط قيمه الاسم و البيانات اللي يضعها المستخدم 
+    $stmt = $pdo->prepare('SELECT id, username, password_hash, is_admin FROM users WHERE username = :username');
 
-    $stmt->execute([
-        'username' => trim($username)
-    ]);
 
+    $stmt->execute(['username' => trim($username)]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // Check username and password
-    if (
-        !$user ||
-        !password_verify($password, $user['password_hash'])
-    ) {
+    if (!$user || !password_verify($password, $user['password_hash'])) {
         send_error(401, 'INVALID_CREDENTIALS');
     }
 
